@@ -68,7 +68,7 @@ function renderSessionTable() {
         }
         let dateStr = '-';
         if (typeof s.date === 'number' || typeof s.date === 'string') {
-            dateStr = dateFns.formatRelative(new Date(s.date), new Date());
+            dateStr = new Date(s.date).toLocaleString();
         }
         const tr = document.createElement('tr');
         tr.innerHTML = `
