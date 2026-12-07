@@ -20,8 +20,12 @@ $('exportJourney').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.str
 $('importJourney').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const d=JSON.parse(await f.text());if(![1,2].includes(d.version)||!Number.isFinite(d.realMeters)||d.realMeters<0||d.realMeters>1e9)throw Error('Invalid walking save');if(d.version===2&&(!Number.isFinite(d.scale)||d.scale<1||d.scale>1000))throw Error('Invalid scale in save');if(confirm('Replace current progress with this save?')){meters=d.realMeters;if(d.version===2)scale=d.scale;baseline=null;save();render();}}catch(err){alert(err.message);}e.target.value='';};
 // IndexedDB retains a locally selected map without publishing its bytes.
 function db(){return new Promise((resolve,reject)=>{const q=indexedDB.open('walking-map',1);q.onupgradeneeded=()=>q.result.createObjectStore('assets');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
-function showMap(blob){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(blob);$('mapImage').setAttribute('href',objectURL);}
-$('mapFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>20000000){alert('Choose an image under 20 MB.');return;}showMap(f);try{const d=await db(),t=d.transaction('assets','readwrite');t.objectStore('assets').put(f,'map');t.oncomplete=()=>d.close();}catch{alert('Map loaded for this session only; browser storage unavailable.');}};
-(async()=>{try{const d=await db(),t=d.transaction('assets'),q=t.objectStore('assets').get('map');q.onsuccess=()=>{if(q.result)showMap(q.result);};t.oncomplete=()=>d.close();}catch{}})();
+async function showMap(blob){
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not read the map file.'));reader.readAsDataURL(blob);});
+ await new Promise((resolve,reject)=>{const image=new Image();image.onload=resolve;image.onerror=()=>reject(Error('This file could not be decoded as an image. Try a PNG or JPEG export.'));image.src=data;});
+ const image=$('mapImage');image.setAttribute('href',data);image.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',data);$('mapEmpty').hidden=true;
+}
+$('mapFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>20000000){alert('Choose an image under 20 MB.');return;}try{await showMap(f);}catch(err){alert(err.message);return;}try{const d=await db(),t=d.transaction('assets','readwrite');t.objectStore('assets').put(f,'map');t.oncomplete=()=>d.close();}catch{alert('Map loaded for this session only; browser storage unavailable.');}};
+(async()=>{try{const d=await db(),t=d.transaction('assets'),q=t.objectStore('assets').get('map');q.onsuccess=()=>{if(q.result)showMap(q.result).catch(()=>{$('mapEmpty').hidden=false;$('mapEmpty').textContent='Please choose your map again in Settings.';});};t.oncomplete=()=>d.close();}catch{}})();
 render();
 })();
