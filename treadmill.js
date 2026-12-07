@@ -192,12 +192,39 @@ function formatDuration(seconds) {
 
 // --- Send Data Logic (replaces sendCommand) ---
 let pendingData = null;
+let writeBusy = false;
+let connectionGeneration = 0;
 function send_data(packet) {
+    if (!connected || !writeChar) return;
+    // A deliberate Stop supersedes any waiting command. Do not queue behind it.
+    if (pendingData && pendingData[12] === 0 && packet[12] !== 0) return;
     pendingData = packet;
+}
+async function flushBluetoothWrite() {
+    if (writeBusy || !connected || !writeChar) return;
+    const characteristic = writeChar;
+    const generation = connectionGeneration;
+    const command = pendingData;
+    const packet = command || new Uint8Array([0x6a, 0x05, 0xfd, 0xf8, 0x43]);
+    // Consume before awaiting: an incoming click must not be cleared by this write.
+    if (command) pendingData = null;
+    writeBusy = true;
+    try {
+        await characteristic.writeValue(packet);
+        if (command) console.log('Command written to Bluetooth; await pad telemetry for confirmation.');
+    } catch (err) {
+        console.error(command ? 'Command write failed:' : 'Heartbeat write failed:', err);
+        // Never automatically retry a failed Start or speed change.
+        if (command && generation === connectionGeneration) showToast('Command failed. Use the physical remote; reconnect before trying again. ' + err.message);
+    } finally {
+        writeBusy = false;
+    }
 }
 
 // --- Bluetooth Logic ---
 async function connectBluetooth() {
+    pendingData = null;
+    connectionGeneration++;
     if (!navigator.bluetooth) { showToast('Use Chrome or Edge with Bluetooth permission.'); return; }
     setStatus('Connecting');
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
@@ -269,6 +296,9 @@ function disconnectBluetooth() {
 }
 
 function onDisconnected() {
+    connectionGeneration++;
+    pendingData = null;
+    writeChar = null;
     window.dispatchEvent(new Event("pad-disconnected"));
     connected = false;
     setStatus('Disconnected');
@@ -391,36 +421,13 @@ function handleNotification(event) {
         finishSession(running_state === 3 ? 'Stopped' : 'Paused');
     }
 
-    // --- Heartbeat/data send logic, like _notification_handler ---
-    if (writeChar) {
-        if (pendingData) {
-            console.log("Sending pending data packet:", Array.from(pendingData).map(b => b.toString(16).padStart(2, "0")).join(" "));
-            writeChar.writeValue(pendingData).then(() => {
-                console.log("Pending data sent.");
-                pendingData = null;
-            }).catch(err => {
-                console.error("Failed to send pending data:", err);
-            });
-        } else {
-            // Heartbeat packet: 6a05fdf843
-            const heartbeat = new Uint8Array([0x6a, 0x05, 0xfd, 0xf8, 0x43]);
-            console.log("Sending heartbeat packet:", Array.from(heartbeat).map(b => b.toString(16).padStart(2, "0")).join(" "));
-            writeChar.writeValue(heartbeat).catch(err => {
-                console.error("Failed to send heartbeat:", err);
-            });
-        }
-    }
+    // Notifications trigger one write at a time. New notifications skip a busy writer.
+    void flushBluetoothWrite();
 }
 
 async function sendCommand(packet) {
-    if (!writeChar) return;
-    try {
-        console.log("Sending command packet:", Array.from(packet).map(b => b.toString(16).padStart(2, "0")).join(" "));
-        await writeChar.writeValue(packet);
-    } catch (err) {
-        console.error("Failed to send command:", err);
-        showToast("Failed to send command: " + err);
-    }
+    send_data(packet);
+    await flushBluetoothWrite();
 }
 
 // --- Command Packet Generators (see treadmill_controller.py) ---
