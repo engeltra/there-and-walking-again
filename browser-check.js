@@ -7,7 +7,7 @@ function checkBrowser() {
  const supported=!!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice==='function');
  if(!secure){notice.textContent='Bluetooth unavailable: open this site over HTTPS, or use localhost for local testing.';}
  else if(!supported){notice.textContent='This browser cannot connect to your walking pad. Open this page in desktop Chrome or Edge.';}
- else {notice.textContent='Web Bluetooth available. Allow Bluetooth access when prompted. If connection fails, check browser and system permissions.';}
+ else {notice.hidden = true;}
  if(connect && (!secure || !supported)){
  connect.disabled=true;
  connect.title='Web Bluetooth requires a supported browser and a secure connection.';
