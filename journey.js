@@ -22,7 +22,7 @@ const stops=[
 const distances=[0];for(let i=1;i<points.length;i++)distances[i]=distances[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
 const svgNS='http://www.w3.org/2000/svg',group=document.createElementNS(svgNS,'g');group.setAttribute('aria-label','Journey milestones');path.parentNode.insertBefore(group,$('walker'));
 const panel=document.createElement('section');panel.id='milestonePanel';panel.style.cssText='margin:16px 0;padding:14px 16px;border:1px solid #a1844d;border-radius:4px;color:inherit';
-const heading=document.createElement('p');heading.style.margin='0 0 10px';heading.id='nextMilestone';panel.appendChild(heading);
+const heading=document.createElement('p');heading.style.cssText='margin:18px 0 0;padding-top:16px;border-top:1px solid #76522e55;font:14px/1.6 Georgia,serif;grid-column:1 / -1';heading.id='nextMilestone';const journal=document.querySelector('.journal');(journal || panel).appendChild(heading);
 const label=document.createElement('label');label.textContent='Explore stops ';label.htmlFor='milestoneSelect';panel.appendChild(label);
 const select=document.createElement('select');select.id='milestoneSelect';select.style.maxWidth='100%';panel.appendChild(select);
 const info=document.createElement('p');info.style.cssText='font:13px/1.6 system-ui;margin:10px 0 0';panel.appendChild(info);
