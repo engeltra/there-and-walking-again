@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn everyday walking into a fantasy journey with There and Walking Again.">
+  <title>About | There and Walking Again</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* About-page styles only. Edit the text below without changing the app. */
+    .about-main { max-width: 900px; margin: auto; padding: 0 20px 40px; }
+    .about-nav { text-align: center; margin: 0 0 24px; }
+    .about-nav a { display: inline-block; padding: 12px 18px; color: #f2db9e; }
+    .about-content {
+      background: #e4cfa2;
+      background-image: radial-gradient(ellipse at top left, #a7743540, transparent 65%);
+      color: #342413; padding: clamp(24px, 5vw, 52px);
+      border: 1px solid #a1844d; border-radius: 4px;
+      font-size: 17px; line-height: 1.75;
+    }
+    .about-content h2 { font-size: 25px; font-weight: normal; margin: 30px 0 10px; line-height: 1.3; }
+    .about-content h2:first-child { margin-top: 0; }
+    .about-content p { margin: 0 0 16px; }
+    .about-content a { color: #244c35; text-decoration: underline; overflow-wrap: anywhere; }
+    .about-content a:focus-visible, .about-nav a:focus-visible { outline: 3px solid #a87926; outline-offset: 4px; }
+    .about-content .fine-print { font-size: 14px; border-top: 1px solid #a1844d; padding-top: 20px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Every journey begins with a step</p>
+    <h1>There and <span>Walking Again</span></h1>
+  </header>
+
+  <main class="about-main">
+    <nav class="about-nav" aria-label="Page navigation">
+      <a href="./index.html">&larr; Back to the journey</a>
+    </nav>
+
+    <!-- EDIT THE CONTENT BELOW. No Bluetooth connection is opened on this page. -->
+    <article class="about-content" aria-label="About this project">
+      <h2>A Replacement to the PitPat App</h2>
+      <p>This project started with me getting frustrated by all the ads and upsell popups I had to wade through to just start walking on my PitPat walking pad. Plus, I like LoTR, so why not include a fun, nerdy wrapper. Special thanks to <a href="https://github.com/KeiranY/PitPat-WebBT">PitPat-WebBT</a> for building the basic controls.</p>
+
+      <h2>How the journey works</h2>
+      <p>Connect a compatible walking pad, choose your journey scale, and start walking. The app uses the pad&rsquo;s reported belt distance to advance your marker. Milestone pins mark notable places along the route, with short notes to explore along the way.</p>
+      <p>The outward journey is modeled as 967 story miles. At the default 25:1 scale, each real mile advances you 25 story miles, making the full journey 38.68 real miles. You can also choose 50:1, 10:1, or 1:1. Changing the scale recalculates your map position without changing your actual walking total.</p>
+      <p>Map positions and milestone distances are approximate, based on the illustrated route rather than a geographically calibrated survey.</p>
+
+      <h2>What you need</h2>
+      <p>A treadmill that uses the supported PitPat Bluetooth protocol and a browser with Web Bluetooth support. The SuperRun BA06-01 has been tested with this project; other Bluetooth treadmills are not automatically compatible.</p>
+      <p>Use <strong>desktop</strong> Chrome or Edge and allow Bluetooth access when prompted. Safari and Firefox do not currently support the connection this app needs. Close other apps or pages connected to the walking pad before connecting here.</p>
+      <p>This app was not tested on mobile devices so results may vary.</p>
+
+      <h2>Your progress stays with you</h2>
+      <p>Your walking total and scale save automatically in this browser. They are not synced to a GitHub account or across devices. Private browsing or clearing site data can erase local progress.</p>
+      <p>Use Save to download a backup and Load to restore it or move your progress to another browser. Distance is recorded while the page is connected and receiving usable treadmill updates, not while it is closed or disconnected.</p>
+
+      <h2>Credits and source code</h2>
+      <p>The Bluetooth controller builds on <a href="https://github.com/KeiranY/PitPat-WebBT">PitPat-WebBT</a>. Thank you to the original project for making its code available.</p>
+      <p hidden><a href="https://github.com/engelta/there-and-walking-again">View this project on GitHub</a></p>
+
+      <div class="fine-print">
+        <p><strong>Walk safely.</strong> Keep the physical remote accessible. Closing this page or disconnecting Bluetooth does not stop the belt. Use the treadmill only as directed by its manufacturer.</p>
+        <p>This is an unofficial fan project, not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, or the treadmill manufacturer. Referenced names and works belong to their respective rights holders. This notice does not grant permission to use protected artwork or other material.</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
